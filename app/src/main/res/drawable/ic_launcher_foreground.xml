@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder until the real icon is drawn: two steps of a macro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M42,36h24a6,6 0,0 1,6 6v2a6,6 0,0 1,-6 6h-24a6,6 0,0 1,-6 -6v-2a6,6 0,0 1,6 -6zM42,58h24a6,6 0,0 1,6 6v2a6,6 0,0 1,-6 6h-24a6,6 0,0 1,-6 -6v-2a6,6 0,0 1,6 -6zM54,50v8"
+        android:strokeWidth="4"
+        android:strokeColor="#FFCDE5FF"
+        android:strokeLineCap="round" />
+</vector>

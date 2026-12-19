@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clearautomate: Ablauf mit Satz</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --ink:#1a1c20; --muted:#50565e; --blue:#2d628c; --deep:#0b4a72; --sky:#cde5ff; --bg:#f8f9ff; --card:#ecedf3; --line:#c9ced8; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: #dfe7ee; padding: 32px 24px 48px; line-height: 1.4; }
+header { max-width: 1180px; margin: 0 auto 28px; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; color: #0f304a; }
+header p { color: #38566e; margin-top: 6px; max-width: 70ch; }
+.cards { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px 28px; }
+.card { cursor: pointer; border-radius: 36px; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; }
+.card:hover { background: #d3dfe9; }
+.card.selected { background: #c3d8e9; box-shadow: inset 0 0 0 3px var(--blue); }
+.card:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.cap { width: 320px; margin-bottom: 16px; min-height: 92px; }
+.cap h2 { font-size: 18px; font-weight: 600; color: #0f304a; }
+.cap p { font-size: 14px; color: #38566e; margin-top: 4px; }
+
+.phone { width: 320px; height: 724px; background: var(--bg); border-radius: 40px; border: 7px solid #0f304a; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.bar { display: flex; justify-content: space-between; padding: 12px 22px 0; font-size: 12px; font-weight: 600; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 0; color: var(--blue); }
+.top svg { width: 24px; height: 24px; }
+.title { font-size: 27px; letter-spacing: -.02em; padding: 12px 20px 0; line-height: 1.15; }
+.sub { color: var(--blue); font-size: 14px; padding: 5px 20px 0; }
+.body { flex: 1; padding: 22px 14px 0; }
+.foot { padding: 12px 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+.txt { color: var(--blue); font-weight: 500; font-size: 15px; padding: 0 8px; display: flex; gap: 6px; align-items: center; }
+.txt svg { width: 18px; height: 18px; }
+.pill { background: var(--blue); color: #fff; font-weight: 500; font-size: 15px; border-radius: 99px; padding: 13px 30px; }
+.sw { width: 44px; height: 27px; border-radius: 99px; background: var(--blue); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; right: 3.5px; top: 3.5px; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+/* A: Satz */
+.satz { font-size: 25px; line-height: 1.62; letter-spacing: -.02em; padding: 8px 8px 0; color: var(--muted); }
+.satz b { font-weight: 500; color: var(--deep); background: var(--sky); border-radius: 12px; padding: 3px 9px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.satz p + p { margin-top: 16px; }
+
+/* B: Ablauf */
+.step { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 22px; padding: 13px 14px; }
+.step.first { background: var(--sky); color: var(--deep); }
+.step i { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: #fff; color: var(--blue); flex: none; }
+.step.first i { background: var(--blue); color: #fff; }
+.step svg { width: 21px; height: 21px; }
+.step strong { display: block; font-size: 15px; font-weight: 500; }
+.step span { display: block; font-size: 13px; color: var(--muted); }
+.step.first span { color: var(--deep); }
+.join { width: 2px; height: 18px; background: var(--line); margin-left: 32px; }
+.join.l { height: auto; display: flex; align-items: center; background: none; border-left: 2px solid var(--line); padding: 8px 0 8px 18px; width: auto; font-size: 13px; font-weight: 500; color: var(--blue); }
+.add { width: 38px; height: 38px; border-radius: 50%; background: var(--sky); color: var(--deep); display: grid; place-items: center; margin-left: 14px; }
+.add svg { width: 20px; height: 20px; }
+
+/* C: Gruppen */
+.grp { font-size: 14px; font-weight: 500; color: var(--blue); padding: 0 10px 7px; }
+.list { background: var(--card); border-radius: 24px; margin-bottom: 18px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 50px; font-size: 15px; }
+.row svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+.row em { font-style: normal; color: var(--blue); margin-left: auto; font-size: 14px; }
+.row.new { color: var(--blue); font-weight: 500; }
+.row.new svg { color: var(--blue); }
+</style>
+<style>
+.card { cursor: default; } .card:hover { background: none; }
+.phone { height: 790px; }
+.lead { font-size: 17px; line-height: 1.65; color: var(--muted); padding: 10px 20px 0; letter-spacing: -.01em; }
+.lead b { font-weight: 500; color: var(--deep); background: var(--sky); border-radius: 8px; padding: 2px 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.body { padding-top: 18px; }
+.step { padding: 10px 12px; }
+.m { background: var(--sky); color: var(--deep); border-radius: 26px; padding: 16px 16px 17px 18px; display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.m.off { background: var(--card); color: var(--muted); }
+.m div:first-child { flex: 1; }
+.m strong { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.m.off strong { font-weight: 500; }
+.m span { display: block; font-size: 13.5px; margin-top: 3px; line-height: 1.4; }
+.m.off .sw { background: #e1e3ea; box-shadow: inset 0 0 0 2px #747982; }
+.m.off .sw::after { width: 14px; height: 14px; background: #747982; right: auto; left: 7px; top: 6.5px; }
+.fab { position: absolute; right: 16px; bottom: 90px; width: 56px; height: 56px; border-radius: 18px; background: var(--blue); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px -4px rgb(15 48 74 / .4); }
+.fab svg { width: 24px; height: 24px; }
+.tabs { background: var(--card); display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 8px 14px; font-size: 12px; text-align: center; color: var(--muted); }
+.tabs svg { width: 22px; height: 22px; margin: 0 auto 3px; padding: 0; }
+.tabs i { display: block; width: 52px; margin: 0 auto 3px; padding: 4px 0; border-radius: 99px; } .tabs i svg { margin: 0 auto; }
+.tabs .on { color: var(--deep); font-weight: 500; } .tabs .on i { background: var(--sky); }
+.dim { position: absolute; inset: 0; background: rgb(20 24 30 / .36); }
+.sheet { position: absolute; inset: 96px 0 0; background: var(--bg); border-radius: 30px 30px 0 0; padding: 12px 14px 0; overflow: hidden; }
+.grab { width: 32px; height: 4px; border-radius: 9px; background: var(--muted); margin: 0 auto 16px; }
+.sheet h3 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; padding: 0 6px 12px; }
+.find { background: var(--card); border-radius: 99px; padding: 12px 16px; display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--muted); margin-bottom: 18px; }
+.find svg { width: 19px; height: 19px; }
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cat { background: var(--card); border-radius: 20px; padding: 13px 14px; font-size: 14.5px; font-weight: 500; }
+.cat svg { width: 22px; height: 22px; color: var(--blue); margin-bottom: 12px; }
+.cat span { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+.sheet .grp { margin-top: 18px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><circle cx="8" cy="17.5" r="3"/><path d="M11 17.5V4l7 2.5"/></symbol>
+  <symbol id="app" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9.5 14.5l5-5M10.5 9.5h4v4"/></symbol>
+  <symbol id="wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="flow" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="6" rx="2.5"/><rect x="5" y="14" width="14" height="6" rx="2.5"/><path d="M12 10v4"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="2"/><rect x="13.5" y="4.5" width="6" height="6" rx="2"/><rect x="4.5" y="13.5" width="6" height="6" rx="2"/><rect x="13.5" y="13.5" width="6" height="6" rx="2"/></symbol>
+  <symbol id="dnd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 1.5h-15zM10.5 20.5h3"/></symbol>
+  <symbol id="msg" viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 011.5 1.5v9A1.5 1.5 0 0119 17h-8l-4.5 3.5V17H5a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 015 5z"/></symbol>
+  <symbol id="branch" viewBox="0 0 24 24"><path d="M12 4v6M12 10c0 5-6 3-6 10M12 10c0 5 6 3 6 10"/></symbol>
+</svg>
+
+<header>
+  <h1>Ablauf mit Satz</h1>
+  <p>Der Satz steht immer oben. Ein Tipp auf ein blaues Wort führt zum passenden Baustein darunter.</p>
+</header>
+
+<main class="cards">
+  <section class="card">
+    <div class="cap"><h2>1. Übersicht</h2><p>Jedes Makro erklärt sich in einem Satz. Blau heißt eingeschaltet, wie bei deinen Weckern.</p></div>
+    <div class="phone">
+      <div class="bar"><span>11:25</span><span>100 %</span></div>
+      <div class="title" style="padding-top:30px">Makros</div>
+      <div class="sub">3 von 4 eingeschaltet</div>
+      <div class="body">
+        <div class="m"><div><strong>Ruhe im Termin</strong><span>15 Minuten vor einem Termin „Nicht stören“ einschalten, bis er endet.</span></div><div class="sw"></div></div>
+        <div class="m"><div><strong>Musik im Auto</strong><span>Wenn sich Autoradio verbindet, Spotify öffnen und Musik abspielen.</span></div><div class="sw"></div></div>
+        <div class="m"><div><strong>Geburtstage</strong><span>Um 10:00 Uhr an Geburtstage erinnern und eine Nachricht vorbereiten.</span></div><div class="sw"></div></div>
+        <div class="m off"><div><strong>Losfahren</strong><span>10 Minuten vor der Abfahrt zum Termin Bescheid geben.</span></div><div class="sw"></div></div>
+      </div>
+      <div class="fab"><svg><use href="#plus"/></svg></div>
+      <div class="tabs"><div class="on"><i><svg><use href="#flow"/></svg></i>Makros</div><div><i><svg><use href="#grid"/></svg></i>Vorlagen</div><div><i><svg><use href="#wait"/></svg></i>Verlauf</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cap"><h2>2. Editor</h2><p>Oben der Satz, darunter der Ablauf. Beides ändert sich immer zusammen.</p></div>
+    <div class="phone">
+      <div class="bar"><span>11:25</span><span>100 %</span></div>
+      <div class="top"><svg><use href="#x"/></svg><div class="sw"></div></div>
+      <div class="title">Musik im Auto</div>
+      <div class="lead">Wenn sich <b>Autoradio</b> verbindet und <b>keine Musik läuft</b>, <b>Spotify</b> öffnen, <b>5 Sekunden</b> warten und <b>Musik abspielen</b>.</div>
+      <div class="body">
+        <div class="step first"><i><svg><use href="#bt"/></svg></i><div><strong>Bluetooth verbunden</strong><span>Autoradio</span></div></div>
+        <div class="join l">nur wenn</div>
+        <div class="step"><i><svg><use href="#note"/></svg></i><div><strong>Keine Musik läuft</strong><span>In allen Apps</span></div></div>
+        <div class="join l">dann</div>
+        <div class="step"><i><svg><use href="#app"/></svg></i><div><strong>App öffnen</strong><span>Spotify</span></div></div>
+        <div class="join" style="height:12px"></div>
+        <div class="step"><i><svg><use href="#wait"/></svg></i><div><strong>Warten</strong><span>5 Sekunden</span></div></div>
+        <div class="join" style="height:12px"></div>
+        <div class="step"><i><svg><use href="#play"/></svg></i><div><strong>Musik abspielen</strong><span>Spotify</span></div></div>
+        <div class="join" style="height:12px"></div>
+        <div class="add"><svg><use href="#plus"/></svg></div>
+      </div>
+      <div class="foot"><div class="txt"><svg><use href="#play"/></svg>Testen</div><div class="pill">Speichern</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cap"><h2>3. Baustein hinzufügen</h2><p>Suche und wenige Gruppen, damit es auch mit sehr vielen Bausteinen übersichtlich bleibt.</p></div>
+    <div class="phone">
+      <div class="bar"><span>11:25</span><span>100 %</span></div>
+      <div class="top"><svg><use href="#x"/></svg><div class="sw"></div></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>Aktion hinzufügen</h3>
+        <div class="find"><svg><use href="#find"/></svg>Suchen</div>
+        <div class="cats">
+          <div class="cat"><svg><use href="#dnd"/></svg>Ton und Ruhe<span>Nicht stören, Lautstärke</span></div>
+          <div class="cat"><svg><use href="#note"/></svg>Medien<span>Abspielen, Pause</span></div>
+          <div class="cat"><svg><use href="#app"/></svg>Apps<span>Öffnen, Navigation</span></div>
+          <div class="cat"><svg><use href="#bell"/></svg>Meldungen<span>Hinweis, Knöpfe</span></div>
+          <div class="cat"><svg><use href="#msg"/></svg>Nachrichten<span>Text vorbereiten</span></div>
+          <div class="cat"><svg><use href="#branch"/></svg>Ablauf<span>Warten, Wenn/Sonst</span></div>
+        </div>
+        <div class="grp">Zuletzt benutzt</div>
+        <div class="list">
+          <div class="row"><svg><use href="#app"/></svg>App öffnen</div>
+          <div class="row"><svg><use href="#wait"/></svg>Warten</div>
+          <div class="row"><svg><use href="#play"/></svg>Musik abspielen</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
