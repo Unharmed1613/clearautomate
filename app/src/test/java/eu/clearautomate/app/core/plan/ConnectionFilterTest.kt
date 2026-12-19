@@ -35,6 +35,28 @@ class ConnectionFilterTest {
 
     @Test fun stateCanBeStoredAndRestored() {
         filter.onDisconnected("car", at(0))
-        assertFalse(ConnectionFilter(lastSeen = filter.lastSeen).onConnected("car", at(60)))
+        assertFalse(ConnectionFilter(known = filter.known).onConnected("car", at(60)))
+    }
+
+    @Test fun connectionThatNeverDroppedIsNotNewWhenReportedAgain() {
+        filter.onConnected("home", at(0))
+        assertFalse(filter.onConnected("home", at(600)))
+    }
+
+    @Test fun existingConnectionFoundAtStartIsNotNew() {
+        filter.sync(setOf("home"), at(0))
+        assertFalse(filter.onConnected("home", at(600)))
+    }
+
+    @Test fun missedDisconnectIsRepairedBySync() {
+        filter.onConnected("car", at(0))
+        filter.sync(emptySet(), at(1000))
+        assertTrue(filter.onConnected("car", at(1120)))
+    }
+
+    @Test fun syncDoesNotRestartTheGap() {
+        filter.onDisconnected("car", at(0))
+        filter.sync(emptySet(), at(100))
+        assertTrue(filter.onConnected("car", at(120)))
     }
 }

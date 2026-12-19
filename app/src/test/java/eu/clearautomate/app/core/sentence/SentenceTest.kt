@@ -69,4 +69,15 @@ class SentenceTest {
         assertEquals(emptyList<Part>(), buildSentence(trigger, emptyList(), emptyList(), german.connectors))
         assertEquals(emptyList<Part>(), buildSentence(emptyList(), emptyList(), action, german.connectors))
     }
+
+    @Test fun conditionsOfSeveralTriggersClearlyApplyToAll() {
+        fun sentence(strings: SentenceStrings, device: String) = buildSentence(
+            phrases(BlockKind.TRIGGER, phraseText(strings["sentence_bluetooth_device_connected"], device), strings["sentence_manual"]),
+            phrases(BlockKind.CONDITION, strings["sentence_if_media_silent"]),
+            phrases(BlockKind.ACTION, strings["sentence_media_control_play"]), strings.connectors).text()
+        assertEquals("Wenn sich Autoradio verbindet oder du es von Hand startest, aber nur wenn keine Musik läuft: Musik abspielen.",
+            sentence(german, "Autoradio"))
+        assertEquals("When Car stereo connects or you start it by hand, but only if no music is playing: play music.",
+            sentence(english, "Car stereo"))
+    }
 }

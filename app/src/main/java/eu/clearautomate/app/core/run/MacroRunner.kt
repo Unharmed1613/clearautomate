@@ -8,6 +8,9 @@ import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -28,9 +31,9 @@ interface ActionExecutor {
     suspend fun run(params: Any, event: EventData, macroId: String, test: Boolean): ActionResult
 }
 
-enum class Outcome { RAN, RAN_WITH_ERRORS, CONDITION_NOT_MET, MISSED, TESTED }
+enum class Outcome { RAN, RAN_WITH_ERRORS, CONDITION_NOT_MET, MISSED, TESTED, STOPPED }
 
-/** [blockKind] and [blockIndex] name the unmet condition or the first failed action. */
+/** [blockKind] and [blockIndex] name the unmet condition, the first failed action or the action it stopped before. */
 data class LogEntry(
     val macroId: String,
     val macroName: String,
@@ -58,11 +61,13 @@ class MacroRunner(
     private val checker: ConditionChecker,
     private val executor: ActionExecutor,
     private val log: RunLog,
+    /** Asked before every action, so a macro that was switched off or deleted stops, even while it waits. */
+    private val isEnabled: suspend (macroId: String) -> Boolean,
     private val now: () -> Instant,
 ) {
     private val running = ConcurrentHashMap<String, Mutex>()
 
-    private class Failure(val index: Int, val reason: String?)
+    private class Failure(val index: Int, val reason: String?, val stopped: Boolean = false)
 
     /** Conditions are checked right away; the actions wait until an earlier run of this macro is done. */
     suspend fun run(macro: Macro, triggerIndex: Int, event: EventData) {
@@ -73,7 +78,11 @@ class MacroRunner(
             return
         }
         val failure = runActions(macro, event, test = false)
-        val outcome = if (failure == null) Outcome.RAN else Outcome.RAN_WITH_ERRORS
+        val outcome = when {
+            failure == null -> Outcome.RAN
+            failure.stopped -> Outcome.STOPPED
+            else -> Outcome.RAN_WITH_ERRORS
+        }
         log.add(entry(macro, at, triggerIndex, outcome, BlockKind.ACTION, failure))
     }
 
@@ -90,7 +99,8 @@ class MacroRunner(
             try {
                 if (!checker.holds(params, event)) return Failure(index, null)
             } catch (e: CancellationException) {
-                throw e
+                e.rethrowUnlessOwnTimeout()
+                return Failure(index, e.logName())
             } catch (e: Exception) {
                 return Failure(index, e.logName())
             }
@@ -98,16 +108,18 @@ class MacroRunner(
         return null
     }
 
-    /** Runs all actions even if one fails and returns the first failure. */
+    /** Runs all actions even if one fails and returns the first failure, or where the macro was stopped. */
     private suspend fun runActions(macro: Macro, event: EventData, test: Boolean): Failure? =
         running.getOrPut(macro.id) { Mutex() }.withLock {
             var first: Failure? = null
             macro.actions.forEachIndexed { index, ref ->
+                if (!test && !isEnabled(macro.id)) return Failure(index, null, stopped = true)
                 val params = BlockRegistry.decode(ref)
                 val result = try {
                     if (params == null) ActionResult.Failed(UNKNOWN_BLOCK) else executor.run(params, event, macro.id, test)
                 } catch (e: CancellationException) {
-                    throw e
+                    e.rethrowUnlessOwnTimeout()
+                    ActionResult.Failed(e.logName())
                 } catch (e: Exception) {
                     ActionResult.Failed(e.logName())
                 }
@@ -118,6 +130,12 @@ class MacroRunner(
 
     private fun entry(macro: Macro, at: Instant, triggerIndex: Int?, outcome: Outcome, kind: BlockKind, failure: Failure?) =
         LogEntry(macro.id, macro.name, at, triggerIndex, outcome, failure?.let { kind }, failure?.index, failure?.reason)
+
+    /** A timeout inside a block is a normal failure; a cancelled run must end. */
+    private suspend fun CancellationException.rethrowUnlessOwnTimeout() {
+        if (this !is TimeoutCancellationException) throw this
+        currentCoroutineContext().ensureActive()
+    }
 
     /** Only the type: messages of exceptions may contain names or titles. */
     private fun Exception.logName() = javaClass.simpleName

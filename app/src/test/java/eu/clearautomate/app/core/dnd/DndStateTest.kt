@@ -67,7 +67,7 @@ class DndStateTest {
         val off = inFirst.off()
         assertEquals(setOf(first.ref), off.refresh(listOf(first), at("15:59")).silenced)
         assertEquals(DndState(), off.refresh(listOf(first), at("16:00")))
-        assertEquals(DndState(), off.refresh(emptyList(), at("15:10")))
+        assertEquals(DndState(), off.refresh(emptyList(), at("16:00").plusSeconds(3 * 86_400)))
     }
 
     @Test fun movedEndIsFollowed() {
@@ -125,5 +125,32 @@ class DndStateTest {
             .add(reason(event(3, "15:00", "16:00")))
         val json = Json.encodeToString(DndState.serializer(), state)
         assertEquals(state, Json.decodeFromString(DndState.serializer(), json))
+    }
+
+    @Test fun calendarThatIsEmptyForAMomentDoesNotEndTheModeForGood() {
+        val gap = inFirst.refresh(emptyList(), at("15:10"))
+        assertFalse(gap.isOn(at("15:10")))
+        assertTrue(gap.refresh(listOf(first), at("15:11")).isOn(at("15:11")))
+    }
+
+    @Test fun silencedEventStaysSilentAfterAnEmptyCalendar() {
+        val state = inFirst.off().refresh(emptyList(), at("15:10")).refresh(listOf(first), at("15:11")).add(reason(first))
+        assertFalse(state.isOn(at("15:20")))
+    }
+
+    @Test fun missingEventThatComesBackTooLateIsForgotten() {
+        val gap = inFirst.refresh(emptyList(), at("15:10"))
+        assertEquals(DndState(), gap.refresh(emptyList(), at("16:00")))
+    }
+
+    @Test fun switchingOffDuringAGapAlsoSilencesTheMissingEvent() {
+        val state = inFirst.refresh(emptyList(), at("15:10")).off().refresh(listOf(first), at("15:11"))
+        assertFalse(state.isOn(at("15:11")))
+        assertFalse(state.add(reason(first)).isOn(at("15:11")))
+    }
+
+    @Test fun disabledMacroDoesNotComeBackAfterAGap() {
+        val state = inFirst.refresh(emptyList(), at("15:10")).withoutMacro("m1").refresh(listOf(first), at("15:11"))
+        assertFalse(state.isOn(at("15:11")))
     }
 }

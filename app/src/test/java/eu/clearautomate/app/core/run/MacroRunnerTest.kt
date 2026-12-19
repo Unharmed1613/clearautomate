@@ -1,5 +1,6 @@
 package eu.clearautomate.app.core.run
 
+import kotlinx.coroutines.withTimeout
 import eu.clearautomate.app.core.model.BlockKind
 import eu.clearautomate.app.core.model.BlockRef
 import eu.clearautomate.app.core.model.BlockRegistry
@@ -36,6 +37,7 @@ class MacroRunnerTest {
         ActionResult.Done
     }
     private var condition: suspend (Any) -> Boolean = { true }
+    private val disabled = mutableSetOf<String>()
 
     private val runner = MacroRunner(
         checker = object : ConditionChecker {
@@ -48,6 +50,7 @@ class MacroRunnerTest {
         log = object : RunLog {
             override suspend fun add(entry: LogEntry) { entries += entry }
         },
+        isEnabled = { it !in disabled },
         now = { now },
     )
 
@@ -153,5 +156,44 @@ class MacroRunnerTest {
         assertEquals(listOf(entryAt(month)), prune(listOf(entryAt(month), entryAt(month.plusSeconds(1))), now))
         val many = (1..600L).map { entryAt(Duration.ofMinutes(it)) }
         assertEquals(many.take(500), prune(many.shuffled(), now))
+    }
+
+    @Test fun timeoutInAnActionCountsAsFailure() = runTest {
+        action = { seconds, _, _ ->
+            if (seconds == 1) withTimeout(10) { delay(1000) }
+            done += "$seconds"
+            ActionResult.Done
+        }
+        runner.run(macro(wait(1), wait(2)), 0, EventData.None)
+        assertEquals(listOf("2"), done)
+        assertEquals(listOf(entry(Outcome.RAN_WITH_ERRORS, BlockKind.ACTION, 0, "TimeoutCancellationException")), entries)
+    }
+
+    @Test fun timeoutInAConditionCountsAsNotMet() = runTest {
+        condition = { withTimeout(10) { delay(1000) }; true }
+        runner.run(macro(wait(1), conditions = conditions), 0, EventData.None)
+        assertEquals(Outcome.CONDITION_NOT_MET to 0, entries.single().let { it.outcome to it.blockIndex })
+    }
+
+    @Test fun macroSwitchedOffWhileRunningStopsBeforeTheNextAction() = runTest {
+        launch { runner.run(macro(wait(2), wait(1)), 0, EventData.None) }
+        launch { delay(1000); disabled += "m1" }
+        testScheduler.advanceUntilIdle()
+        assertEquals(listOf("m1 start 2", "m1 end 2"), done)
+        assertEquals(listOf(entry(Outcome.STOPPED, BlockKind.ACTION, 1)), entries)
+    }
+
+    @Test fun queuedRunOfASwitchedOffMacroDoesNotStart() = runTest {
+        repeat(2) { launch { runner.run(macro(wait(2)), 0, EventData.None) } }
+        launch { delay(1000); disabled += "m1" }
+        testScheduler.advanceUntilIdle()
+        assertEquals(listOf("m1 start 2", "m1 end 2"), done)
+        assertEquals(listOf(Outcome.RAN, Outcome.STOPPED), entries.map { it.outcome })
+    }
+
+    @Test fun switchedOffMacroCanBeTested() = runTest {
+        disabled += "m1"
+        runner.test(macro(wait(1)), EventData.None)
+        assertEquals(listOf("m1 start 1", "m1 end 1"), done)
     }
 }

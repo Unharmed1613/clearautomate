@@ -36,15 +36,15 @@ fun planCalendar(
     val (present, gone) = ran.partition { it in listed }
     // Moved, deleted, or the calendar is incomplete for a moment.
     val recentlyGone = gone.filter { it.beginsAt() >= now - CALENDAR_LOOK_BACK }
-    val goneIds = recentlyGone.mapTo(HashSet()) { it.eventId }
+    val goneIds = recentlyGone.mapTo(HashSet()) { it.seriesId }
 
     val done = present.toMutableSet()
     val movedAhead = mutableSetOf<Long>()
     for (event in events) {
-        if (event.ref in done || event.ref.eventId !in goneIds) continue
-        if (event.ref.beginsAt() > now) movedAhead += event.ref.eventId else done += event.ref
+        if (event.ref in done || event.ref.seriesId !in goneIds) continue
+        if (event.ref.beginsAt() > now) movedAhead += event.ref.seriesId else done += event.ref
     }
-    recentlyGone.filterTo(done) { it.eventId !in movedAhead }
+    recentlyGone.filterTo(done) { it.seriesId !in movedAhead }
 
     val open = events.filter { it.ref !in done && (params.includeAllDay || !it.allDay) }.sortedBy { it.ref.begin }
     val due = open.filter { params.firesAt(it) <= now && now < params.expiresAt(it) }

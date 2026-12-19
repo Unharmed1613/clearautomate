@@ -5,6 +5,7 @@
     <!-- A macro as one sentence. Braces mark the words that can be tapped. Every phrase must fit into sentence_full. -->
     <string name="sentence_full">When %1$s, %2$s.</string>
     <string name="sentence_full_if">When %1$s and %2$s, %3$s.</string>
+    <string name="sentence_full_or_if">When %1$s, but only if %2$s: %3$s.</string>
     <string name="sentence_or">" or "</string>
     <string name="sentence_and">" and "</string>
     <string name="sentence_comma">", "</string>

@@ -98,4 +98,22 @@ class MacroCodecTest {
             """{"app":["clearautomate"],"format":1,"macros":[]}""")
         for (text in others) assertSame(text, DecodeResult.NotABackup, MacroCodec.decode(text))
     }
+
+    @Test fun macrosOfANewerFormatAreSwitchedOff() {
+        val text = backupWith("dnd.off", version = 1, enabled = true, params = "{}").replace("\"format\":1", "\"format\":2")
+        assertFalse(decodeOk(text).single().enabled)
+    }
+
+    @Test fun newerFormatIsReported() {
+        val text = backupWith("dnd.off", version = 1, enabled = true, params = "{}")
+        assertFalse((MacroCodec.decode(text) as DecodeResult.Ok).fromNewerVersion)
+        assertTrue((MacroCodec.decode(text.replace("\"format\":1", "\"format\":2")) as DecodeResult.Ok).fromNewerVersion)
+    }
+
+    @Test fun oneUnreadableMacroDoesNotSpoilTheOthers() {
+        val text = backupWith("dnd.off", version = 1, enabled = true, params = "{}").replace("\"macros\":[", "\"macros\":[{\"id\":5},")
+        val result = MacroCodec.decode(text) as DecodeResult.Ok
+        assertEquals(listOf("m1"), result.macros.map { it.id })
+        assertEquals(1, result.unreadable)
+    }
 }

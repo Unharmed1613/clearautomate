@@ -9,6 +9,8 @@ data class Phrase(val text: String, val kind: BlockKind, val index: Int)
 data class Connectors(
     val sentence: String,
     val sentenceWithIf: String,
+    /** Several triggers and conditions: makes clear that the conditions apply to every trigger. */
+    val sentenceWithOrIf: String,
     val or: String,
     val and: String,
     val comma: String,
@@ -46,7 +48,11 @@ fun buildSentence(
         conditions.takeIf { it.isNotEmpty() }?.map(::parts)?.join(connectors.and, connectors.and),
         steps.join(connectors.comma, connectors.and),
     )
-    val template = if (conditions.isEmpty()) connectors.sentence else connectors.sentenceWithIf
+    val template = when {
+        conditions.isEmpty() -> connectors.sentence
+        triggers.size == 1 -> connectors.sentenceWithIf
+        else -> connectors.sentenceWithOrIf
+    }
     return merge(fillSlots(template, slots))
 }
 

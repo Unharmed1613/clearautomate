@@ -27,6 +27,7 @@ class SentenceStrings(folder: String) {
     val connectors = Connectors(
         sentence = this["sentence_full"],
         sentenceWithIf = this["sentence_full_if"],
+        sentenceWithOrIf = this["sentence_full_or_if"],
         or = this["sentence_or"],
         and = this["sentence_and"],
         comma = this["sentence_comma"],
