@@ -57,13 +57,13 @@ app/src/test/java/…               je Datei ein Test mit gleichem Pfad
 
 **Files:** Create: Gradle-Dateien, `.gitignore`, `.gitattributes`, `keystore/debug.keystore` (aus clearscan übernehmen und anpassen), `LICENSE`, `README.md`, `AndroidManifest.xml`, `MainActivity.kt`, `values/strings.xml`, `values-de/strings.xml`, `docs/superpowers/{specs,plans}/`
 
-- [ ] **Step 1:** Projekt nach dem Vorbild von `C:\Users\localuser\code\clearscan` anlegen: gleiche Versionen und Build-Typen (`debug`, `release`, `trial`), ohne CameraX, OpenCV, Exif, PDFBox und `ndk`. `versionCode = 1`, `versionName = "0.1"`.
-- [ ] **Step 2:** `LICENSE` aus clearlauncher übernehmen: Name ersetzen, Abschnitt 6 streichen und neu nummerieren, Kontakt ist das Kontaktformular auf clearapps.eu (Adresse auf der Website nachsehen).
-- [ ] **Step 3:** `README.md` mit einem Satz zur App und dem Lizenzabschnitt wie in clearscan.
-- [ ] **Step 4:** `MainActivity` zeigt nur den App-Namen. Das Manifest enthält keine Berechtigungen.
-- [ ] **Step 5:** Run: `./gradlew :app:assembleDebug :app:testDebugUnitTest` · Expected: `BUILD SUCCESSFUL`
-- [ ] **Step 6:** Spec, diesen Plan und den Entwurf nach `docs/superpowers/` legen. Vor dem Commit das ganze Repo nach dem WLAN-Namen und dem Geburtstagstext durchsuchen. Expected: kein Treffer.
-- [ ] **Step 7:** Commit `chore: project setup`, dann `gh repo create clearautomate --public --source . --remote origin --push`.
+- [x] **Step 1:** Projekt nach dem Vorbild von `C:\Users\localuser\code\clearscan` anlegen: gleiche Versionen und Build-Typen (`debug`, `release`, `trial`), ohne CameraX, OpenCV, Exif, PDFBox und `ndk`. `versionCode = 1`, `versionName = "0.1"`.
+- [x] **Step 2:** `LICENSE` aus clearlauncher übernehmen: Name ersetzen, Abschnitt 6 streichen und neu nummerieren, Kontakt ist das Kontaktformular auf clearapps.eu (Adresse auf der Website nachsehen).
+- [x] **Step 3:** `README.md` mit einem Satz zur App und dem Lizenzabschnitt wie in clearscan.
+- [x] **Step 4:** `MainActivity` zeigt nur den App-Namen. Das Manifest enthält keine Berechtigungen.
+- [x] **Step 5:** Run: `./gradlew :app:assembleDebug :app:testDebugUnitTest` · Expected: `BUILD SUCCESSFUL`
+- [x] **Step 6:** Spec, diesen Plan und den Entwurf nach `docs/superpowers/` legen. Vor dem Commit das ganze Repo nach dem WLAN-Namen und dem Geburtstagstext durchsuchen. Expected: kein Treffer.
+- [x] **Step 7:** Commit `chore: project setup`, dann `gh repo create clearautomate --public --source . --remote origin --push`.
 
 ### Task 2: Technikprobe auf Timos Handy
 
@@ -82,7 +82,7 @@ Eine einfache Seite mit Knöpfen und einem Protokoll, das in eine Datei schreibt
 | Von Hand ausgeschaltet? | Modus in den Schnelleinstellungen beenden, dann Zustand lesen | Wie die App das bemerkt |
 | Kalenderänderung? | `JobScheduler` mit Inhalts-Auslöser auf `CalendarContract`, Termin verschieben | Verzögerung messen; über 5 Minuten: zusätzlich regelmäßig nachsehen |
 
-- [ ] **Step 1:** Probe bauen und im Emulator starten, soweit es dort geht.
+- [x] **Step 1:** Probe bauen und im Emulator starten, soweit es dort geht.
 - [ ] **Step 2:** Timo Bescheid geben: Wireless Debugging einschalten, ein Bluetooth-Gerät bereithalten, eine zweite Person oder ein zweites Telefon für den Testanruf.
 - [ ] **Step 3:** Proben durchführen, Ergebnis je Zeile mit Datum, Android-Version und Messwert notieren.
 - [ ] **Step 4:** Spec dort anpassen, wo das Ergebnis etwas entscheidet. Widerspricht ein Ergebnis der Spec, zuerst Timo fragen.
@@ -150,7 +150,7 @@ Typen und Parameter in `Blocks.kt` (alle Version 1):
 | `message.prepare` | `text` |
 | `wait` | `seconds` (1–60) |
 
-- [ ] **Step 1: Tests schreiben**
+- [x] **Step 1: Tests schreiben**
 
 ```kotlin
 @Test fun everyBlockSurvivesEncodeAndDecode()          // one macro holding every type above
@@ -168,10 +168,10 @@ Typen und Parameter in `Blocks.kt` (alle Version 1):
 @Test fun waitOver60SecondsIsABadValue()
 ```
 
-- [ ] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*core.model*"` · Expected: FAIL, nicht kompilierbar
-- [ ] **Step 3:** Umsetzen. Format der Sicherung: `{"app":"clearautomate","format":1,"macros":[…]}`.
-- [ ] **Step 4:** Derselbe Befehl · Expected: PASS
-- [ ] **Step 5:** Commit `feat: macro model, backup format and checks`
+- [x] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*core.model*"` · Expected: FAIL, nicht kompilierbar
+- [x] **Step 3:** Umsetzen. Format der Sicherung: `{"app":"clearautomate","format":1,"macros":[…]}`.
+- [x] **Step 4:** Derselbe Befehl · Expected: PASS
+- [x] **Step 5:** Commit `feat: macro model, backup format and checks`
 
 ### Task 4: Termine planen
 
@@ -187,7 +187,7 @@ fun planCalendar(params: CalendarEventParams, events: List<EventData.Calendar>, 
 
 Regeln: Fällig ist ein Termin ab seinem Zeitpunkt, solange er nicht zu Ende ist; bei `END` bis 15 Minuten danach. Schon gelaufene `EventRef` zählen nicht noch einmal. Verschoben heißt: Es gibt ein gelaufenes `EventRef` mit derselben `eventId`, dessen `begin` nicht mehr in `events` vorkommt. Dann ist der Termin nur fällig, wenn sein neuer Beginn nach `now` liegt.
 
-- [ ] **Step 1: Tests schreiben** (Termin 15:00–16:00, Vorlauf 15)
+- [x] **Step 1: Tests schreiben** (Termin 15:00–16:00, Vorlauf 15)
 
 ```kotlin
 @Test fun wakesFifteenMinutesBefore()       // now 12:00 → due empty, nextWake 14:45
@@ -204,10 +204,10 @@ Regeln: Fällig ist ein Termin ab seinem Zeitpunkt, solange er nicht zu Ende ist
 @Test fun endTriggerIsCaughtUpForFifteenMinutes() // 16:10 due, 16:16 not due
 ```
 
-- [ ] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*CalendarPlannerTest"` · Expected: FAIL
-- [ ] **Step 3:** Umsetzen.
-- [ ] **Step 4:** Derselbe Befehl · Expected: PASS
-- [ ] **Step 5:** Commit `feat: plan calendar triggers`
+- [x] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*CalendarPlannerTest"` · Expected: FAIL
+- [x] **Step 3:** Umsetzen.
+- [x] **Step 4:** Derselbe Befehl · Expected: PASS
+- [x] **Step 5:** Commit `feat: plan calendar triggers`
 
 ### Task 5: Gründe für „Nicht stören“
 
@@ -231,7 +231,7 @@ Regeln: Fällig ist ein Termin ab seinem Zeitpunkt, solange er nicht zu Ende ist
 
 `refresh` übernimmt neue Endzeiten, entfernt abgelaufene Gründe und gelöschte Termine und vergisst `silenced`, sobald der Termin vorbei ist. Ein verschobener Termin (gleiche `eventId`, altes `begin` verschwunden) behält Grund oder Stummschaltung mit neuem `EventRef`, wenn er schon begonnen hat. Liegt der neue Beginn in der Zukunft, entfällt beides.
 
-- [ ] **Step 1: Tests schreiben**
+- [x] **Step 1: Tests schreiben**
 
 ```kotlin
 @Test fun staysOnUntilTheLastOverlappingEventEnds()   // ends 16:00 and 16:30 → on at 16:10, off at 16:30
@@ -246,10 +246,10 @@ Regeln: Fällig ist ein Termin ab seinem Zeitpunkt, solange er nicht zu Ende ist
 @Test fun survivesSerialization()
 ```
 
-- [ ] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*DndStateTest"` · Expected: FAIL
-- [ ] **Step 3:** Umsetzen.
-- [ ] **Step 4:** Derselbe Befehl · Expected: PASS
-- [ ] **Step 5:** Commit `feat: track reasons for do not disturb`
+- [x] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*DndStateTest"` · Expected: FAIL
+- [x] **Step 3:** Umsetzen.
+- [x] **Step 4:** Derselbe Befehl · Expected: PASS
+- [x] **Step 5:** Commit `feat: track reasons for do not disturb`
 
 ### Task 6: Uhrzeit, Geburtstage, Verbindungen
 
@@ -275,7 +275,7 @@ class ConnectionFilter(private val minGap: Duration = Duration.ofMinutes(2)) {
 
 Geburtstage sind am selben Tag ab der eingestellten Uhrzeit bis Mitternacht fällig; welche schon liefen, merkt sich der Aufrufer über `contactKey` und Tag.
 
-- [ ] **Step 1: Tests schreiben**
+- [x] **Step 1: Tests schreiben**
 
 ```kotlin
 @Test fun dailyIsDueForFifteenMinutesThenMissed()     // 10:00: 09:59 NotYet, 10:15 Due, 10:16 Missed
@@ -290,10 +290,10 @@ Geburtstage sind am selben Tag ab der eingestellten Uhrzeit bis Mitternacht fäl
 @Test fun shortDropIsNotANewConnection()              // 119 s false, 120 s true, never seen before true
 ```
 
-- [ ] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*core.plan*"` · Expected: FAIL bei den neuen Tests
-- [ ] **Step 3:** Umsetzen.
-- [ ] **Step 4:** Derselbe Befehl · Expected: PASS
-- [ ] **Step 5:** Commit `feat: daily times, birthdays and connection filter`
+- [x] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*core.plan*"` · Expected: FAIL bei den neuen Tests
+- [x] **Step 3:** Umsetzen.
+- [x] **Step 4:** Derselbe Befehl · Expected: PASS
+- [x] **Step 5:** Commit `feat: daily times, birthdays and connection filter`
 
 ### Task 7: Der Satz
 
@@ -313,7 +313,7 @@ fun buildSentence(triggers: List<Phrase>, conditions: List<Phrase>, actions: Lis
 
 Auslöser werden mit „oder“ verbunden, Bedingungen mit „und“, Aktionen mit Komma und „und“. Jeder Bausteintyp bekommt je Sprache eigene ganze Satzteile, zum Beispiel `bluetooth.device` getrennt für verbunden und getrennt. Geschweifte Klammern aus Nutzertexten (Gerätenamen) dürfen die Markierung nicht stören.
 
-- [ ] **Step 1: Tests schreiben**
+- [x] **Step 1: Tests schreiben**
 
 ```kotlin
 @Test fun germanExample() = assertEquals(
@@ -326,10 +326,10 @@ Auslöser werden mit „oder“ verbunden, Bedingungen mit „und“, Aktionen m
 @Test fun everyBlockTypeHasPhrasesInBothLanguages()   // SentenceStringsTest reads both strings.xml against BlockRegistry
 ```
 
-- [ ] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*Sentence*"` · Expected: FAIL
-- [ ] **Step 3:** Umsetzen, Satzteile für alle Typen aus Task 3 auf Englisch und Deutsch schreiben.
-- [ ] **Step 4:** Derselbe Befehl · Expected: PASS
-- [ ] **Step 5:** Commit `feat: describe a macro as a sentence`
+- [x] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*Sentence*"` · Expected: FAIL
+- [x] **Step 3:** Umsetzen, Satzteile für alle Typen aus Task 3 auf Englisch und Deutsch schreiben.
+- [x] **Step 4:** Derselbe Befehl · Expected: PASS
+- [x] **Step 5:** Commit `feat: describe a macro as a sentence`
 
 ### Task 8: Ablauf und Verlauf
 
@@ -358,7 +358,7 @@ fun fill(text: String, event: EventData, zone: ZoneId, locale: Locale): String
 
 Gespeichert werden Platzhalter sprachunabhängig als `{{first_name}}`; die App zeigt sie als `[Vorname]`. `reason` enthält nie Nachrichtentext, Kontaktnamen oder Termintitel.
 
-- [ ] **Step 1: Tests schreiben**
+- [x] **Step 1: Tests schreiben**
 
 ```kotlin
 @Test fun actionsRunInOrder()
@@ -374,23 +374,37 @@ Gespeichert werden Platzhalter sprachunabhängig als `{{first_name}}`; die App z
 @Test fun pruneKeepsThirtyDaysAndFiveHundred()
 ```
 
-- [ ] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*core.run*"` · Expected: FAIL
-- [ ] **Step 3:** Umsetzen, ein `Mutex` je Makro.
-- [ ] **Step 4:** Run: `./gradlew :app:testDebugUnitTest` · Expected: alle Tests PASS
-- [ ] **Step 5:** Commit `feat: run macros and keep a history`, dann `main` pushen
+- [x] **Step 2:** Run: `./gradlew :app:testDebugUnitTest --tests "*core.run*"` · Expected: FAIL
+- [x] **Step 3:** Umsetzen, ein `Mutex` je Makro.
+- [x] **Step 4:** Run: `./gradlew :app:testDebugUnitTest` · Expected: alle Tests PASS
+- [x] **Step 5:** Commit `feat: run macros and keep a history`, dann `main` pushen
 
 ### Task 9: Fehlende Bildschirme zeichnen
 
 **Files:** Modify: `01 Design/clearautomate-entwurf.html` (gleicher Stil, gleiche Datei)
 
-- [ ] **Step 1:** Zeichnen: Einstellungen eines Bausteins (Beispiel Termin), Vorlagen, Einrichten einer Vorlage, Verlauf mit einem nicht gelaufenen Makro, Zuverlässigkeit samt Weg dorthin, Editor mit zwei Auslösern und zwei Bedingungen, Karte mit fehlender Berechtigung, leere Übersicht. Dazu Übersicht und Editor dunkel.
-- [ ] **Step 2:** Im Browser prüfen: nichts abgeschnitten, Text mindestens 4,5:1 auf seinem Grund.
+- [x] **Step 1:** Zeichnen: Einstellungen eines Bausteins (Beispiel Termin), Vorlagen, Einrichten einer Vorlage, Verlauf mit einem nicht gelaufenen Makro, Zuverlässigkeit samt Weg dorthin, Editor mit zwei Auslösern und zwei Bedingungen, Karte mit fehlender Berechtigung, leere Übersicht. Dazu Übersicht und Editor dunkel.
+- [x] **Step 2:** Im Browser prüfen: nichts abgeschnitten, Text mindestens 4,5:1 auf seinem Grund.
 - [ ] **Step 3:** Timo zeigen und ändern, bis er sie freigibt. Erst danach beginnt der zweite Plan.
 
 ## Abschluss
 
-- [ ] Kerndateien nach dem Projektordner-Standard anlegen: `clearautomate.md`, `-funktionen.md`, `-entscheidungen.md`, `-changelog.md`.
-- [ ] Spec und Plan liegen im Repo; die Fassungen in Drive nach dem Push löschen und im Steckbrief auf das Repo verweisen.
+- [x] Kerndateien nach dem Projektordner-Standard anlegen: `clearautomate.md`, `-funktionen.md`, `-entscheidungen.md`, `-changelog.md`.
+- [x] Spec und Plan liegen im Repo; die Fassungen in Drive nach dem Push löschen und im Steckbrief auf das Repo verweisen.
 - [ ] Zweiten Plan schreiben.
 
 Task 2 und Task 9 brauchen Timo. Sie hängen nicht von Task 3 bis 8 ab und können vorher, nachher oder dazwischen laufen.
+
+## Abweichungen bei der Umsetzung
+
+Die Schnittstellen im Code gelten, nicht die oben. Für den zweiten Plan wichtig:
+
+- `planCalendar` gibt auch `ran` zurück. Vor dem Ausführen speichern und nach jeder Kalenderänderung neu aufrufen. Die Termine müssen zwei Tage zurückreichen.
+- `EventRef.seriesId` ist `ORIGINAL_ID`, falls vorhanden, sonst `EVENT_ID`. Ganztägige Termine vorher mit `allDayToLocal` umrechnen.
+- `DailyResult.Due` und `Missed` tragen den Tag, der als erledigt zu speichern ist.
+- `ConnectionFilter`: `known` speichern. `sync` beim Start der App, nach einem Neustart und beim Einschalten eines Makros aufrufen.
+- `DndState.missing` hält Gründe, deren Termin gerade im Kalender fehlt. Ein Makro zuerst ausschalten, dann `withoutMacro` aufrufen.
+- `MacroRunner` fragt `isEnabled` vor jeder Aktion. Neues Ergebnis `STOPPED`.
+- `DecodeResult.Ok` meldet `fromNewerVersion` und `unreadable`.
+- Satzteile immer mit `phraseText` füllen. Ohne Auslöser oder Aktion gibt es keinen Satz.
+- `if.time` mit gleichem Anfang und Ende bedeutet den ganzen Tag.
