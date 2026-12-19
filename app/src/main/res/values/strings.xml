@@ -1,4 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">clearautomate</string>
+
+    <!-- A macro as one sentence. Braces mark the words that can be tapped. Every phrase must fit into sentence_full. -->
+    <string name="sentence_full">When %1$s, %2$s.</string>
+    <string name="sentence_full_if">When %1$s and %2$s, %3$s.</string>
+    <string name="sentence_or">" or "</string>
+    <string name="sentence_and">" and "</string>
+    <string name="sentence_comma">", "</string>
+    <plurals name="sentence_more">
+        <item quantity="one">%1$d more step</item>
+        <item quantity="other">%1$d more steps</item>
+    </plurals>
+
+    <!-- Triggers -->
+    <plurals name="sentence_calendar_event_before">
+        <item quantity="one">it is {%1$d minute} before an event</item>
+        <item quantity="other">it is {%1$d minutes} before an event</item>
+    </plurals>
+    <string name="sentence_calendar_event_start">an event {starts}</string>
+    <string name="sentence_calendar_event_end">an event {ends}</string>
+    <string name="sentence_time_daily">it is {%1$s}</string>
+    <string name="sentence_time_daily_days">it is {%1$s} (only {%2$s})</string>
+    <string name="sentence_contact_birthday">it is {%1$s} and someone has their {birthday}</string>
+    <string name="sentence_bluetooth_device_connected">{%1$s} connects</string>
+    <string name="sentence_bluetooth_device_disconnected">{%1$s} disconnects</string>
+    <string name="sentence_wifi_network_connected">the phone connects to {%1$s}</string>
+    <string name="sentence_wifi_network_disconnected">the phone disconnects from {%1$s}</string>
+    <string name="sentence_manual">you {start it by hand}</string>
+
+    <!-- Conditions -->
+    <string name="sentence_if_time">it is {between %1$s and %2$s}</string>
+    <string name="sentence_if_time_days">it is {between %1$s and %2$s} (only {%3$s})</string>
+    <string name="sentence_if_time_allday">today is {%1$s}</string>
+    <string name="sentence_if_calendar">the event is in {%1$s}</string>
+    <string name="sentence_if_location_present">the event {has a location}</string>
+    <string name="sentence_if_location_missing">the event {has no location}</string>
+    <string name="sentence_if_wifi_connected">the phone is connected to {%1$s}</string>
+    <string name="sentence_if_wifi_disconnected">the phone is {not connected to %1$s}</string>
+    <string name="sentence_if_dnd_on">Do Not Disturb is {on}</string>
+    <string name="sentence_if_dnd_off">Do Not Disturb is {off}</string>
+    <string name="sentence_if_media_playing">{music is playing}</string>
+    <string name="sentence_if_media_silent">{no music is playing}</string>
+
+    <!-- Actions -->
+    <string name="sentence_dnd_on_event_end">turn on {Do Not Disturb} until the {event ends}</string>
+    <plurals name="sentence_dnd_on_duration">
+        <item quantity="one">turn on {Do Not Disturb} for {%1$d minute}</item>
+        <item quantity="other">turn on {Do Not Disturb} for {%1$d minutes}</item>
+    </plurals>
+    <string name="sentence_dnd_on_manual">turn on {Do Not Disturb}</string>
+    <string name="sentence_dnd_off">turn off {Do Not Disturb}</string>
+    <string name="sentence_app_open">open {%1$s}</string>
+    <string name="sentence_media_control_play">{play music}</string>
+    <string name="sentence_media_control_pause">{pause music}</string>
+    <string name="sentence_notify">show a {notification}</string>
+    <string name="sentence_message_prepare">prepare a {message}</string>
+    <plurals name="sentence_wait">
+        <item quantity="one">wait {%1$d second}</item>
+        <item quantity="other">wait {%1$d seconds}</item>
+    </plurals>
 </resources>
