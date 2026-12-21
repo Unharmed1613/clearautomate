@@ -58,7 +58,7 @@ Der erste Nutzer ist Timo. Maßstab für die erste Version sind seine Makros in 
 | --- | --- |
 | 1: Android weckt die App | Keine Dauermeldung, wenig Akku. Manche Auslöser gehen so nicht. |
 | 2: Die App läuft immer mit | Fast alle Auslöser, dafür Dauermeldung und mehr Akkuverbrauch. |
-| **3: Mischung (gewählt von Timo)** | Wie 1. Ein Dienst läuft nur, solange ein eingeschaltetes Makro ihn braucht. Beide Wege müssen getestet werden. |
+| **3: Mischung (gewählt von Timo)** | Wie 1. Ein Dienst läuft nur, solange ein eingeschaltetes Makro ihn braucht. Laut Technikprobe braucht nur WLAN einen Dienst: Android 17 löscht die WLAN-Anmeldung, sobald der Prozess der App endet. Bluetooth, Kalender, Alarme und „Nicht stören“ wecken die App ohne Dienst. |
 
 ## Aufbau der App
 
@@ -125,9 +125,12 @@ Jeder Baustein ist in sich abgeschlossen: Einstellungen, Berechtigungen, Satztei
 
 Ganztägige Termine ignoriert der Termin-Auslöser, außer man schaltet sie ein. Knöpfe in Meldungen öffnen eine App, einen Link oder eine vorbereitete Nachricht.
 
+Bluetooth-Geräte erkennt die App an der Adresse. Der Name fehlt beim Verbinden manchmal. Meldet sich ein Gerät zugleich klassisch und über LE, zählt das als eine Verbindung.
+
 ### „Nicht stören“
 
-- Die App legt einen eigenen Modus an. Vorbild ist `bedtime/BedtimeDnd.kt` in clearclock. Timos Ausnahmen aus den Android-Einstellungen sollen weiter gelten. Ob Android sie für den eigenen Modus übernimmt, sagt die Doku nicht eindeutig; das klärt die Technikprobe. Wenn nicht, führt die App beim Einrichten einmal zu den Ausnahmen dieses Modus.
+- Die App legt einen eigenen Modus an. Vorbild ist `bedtime/BedtimeDnd.kt` in clearclock. Die Regeln bleiben ungesetzt, dann übernimmt Android beim Anlegen Timos Ausnahmen. Spätere Änderungen an „Bitte nicht stören“ übernimmt der Modus aber nicht: Ab Android 15 steht er als eigener Eintrag unter Einstellungen → Modi, mit eigenen Ausnahmen. Die App erklärt das beim Einrichten und hat einen Knopf „Ausnahmen einstellen“, der direkt zur Seite ihres Modus führt. Derselbe Knopf steht auf der Seite „Zuverlässigkeit“.
+- Schaltet Timo den Modus von Hand aus, meldet Android das sofort (`AUTOMATIC_ZEN_RULE_STATUS_CHANGED`, auch bei geschlossener App).
 - Seit Android 15 kann eine neue App nur ihren eigenen Modus beenden. „Nicht stören aus“ beendet deshalb nur, was clearautomate eingeschaltet hat. Selbst eingeschaltetes „Nicht stören“ und die Schlafenszeit bleiben an. Das steht am Baustein.
 - „Nicht stören an“ ist ein Zustand, kein einmaliger Befehl. Die App merkt sich jeden Grund (dieser Termin, diese Dauer, bis zum Ausschalten) und lässt den Modus an, solange mindestens ein Grund gilt. Überlappende und dicht aufeinanderfolgende Termine sind damit abgedeckt.
 - Die Gründe überstehen einen Neustart. Wird ein Termin verschoben oder gelöscht, passt die App das Ende an.
@@ -142,14 +145,16 @@ Ganztägige Termine ignoriert der Termin-Auslöser, außer man schaltet sie ein.
 | Musik im Auto | Bluetooth-Gerät verbunden, keine Musik läuft → Spotify öffnen, 5 Sekunden warten, Musik abspielen |
 | Geburtstage | Kontakt hat Geburtstag, 10 Uhr → Meldung mit Knopf „Nachricht schreiben“ |
 
-- **Musik im Auto:** Läuft nach 4 Sekunden noch nichts, versucht „Musik abspielen“ es einmal erneut. Lässt sich Spotify bei gesperrtem Handy nicht öffnen, startet die App die Musik möglichst ohne es zu öffnen. Geht auch das nicht, kommt eine Meldung „Musik starten“ zum Antippen.
+- **Musik abspielen** startet die Musik ohne die App zu öffnen, auch bei gesperrtem Handy. Hat die Musik-App eine Wiedergabe-Sitzung, sendet die App ihr `play()`. Sonst schickt sie `MEDIA_PLAY` an den Medienknopf-Empfänger der Musik-App. Das startet Spotify auch, wenn es nicht läuft. Bis die Musik spielt, dauert es dann etwa 15 Sekunden. Spotify nur zu öffnen startet keine Musik.
+- **Musik im Auto:** Läuft nach 20 Sekunden noch nichts, versucht „Musik abspielen“ es einmal erneut. Geht auch das nicht, kommt eine Meldung „Musik starten“ zum Antippen. Spotify ohne vorherige Wiedergabe spielt auch auf `MEDIA_PLAY` nichts. Dann hilft nur die Meldung.
 - Beim Übernehmen fragt die App nur das Nötige ab, etwa WLAN, Gerät oder Musik-App.
 - Der Geburtstagstext lässt sich in einem normalen Textfeld ändern. Timos eigener Text kommt nicht in die App, weil der Quellcode öffentlich ist. Er trägt ihn selbst ein.
 - Geburtstag am 29. Februar: in anderen Jahren am 28. Februar. Kontakte ohne Nummer bekommen eine Meldung ohne Knopf. Je Geburtstagskind eine Meldung.
 
 ## Zuverlässigkeit
 
-- Zeitpunkte plant die App mit genauen Alarmen, aber nie als Wecker (`setAlarmClock`). So erscheint nichts im Uhr-Widget.
+- Zeitpunkte plant die App mit genauen Alarmen (`setExactAndAllowWhileIdle`), aber nie als Wecker (`setAlarmClock`). So erscheint nichts im Uhr-Widget. In der Technikprobe kamen alle Alarme auf unter eine Sekunde genau.
+- Kalenderänderungen meldet ein `JobScheduler`-Job mit Inhalts-Auslöser, ohne regelmäßiges Nachsehen. Änderungen in Google Kalender kommen nach etwa einer Minute an, weil sie über Googles Server laufen. Ohne Netz kommen sie erst mit der nächsten Synchronisierung.
 - Genaue Alarme muss man ab Android 14 meist erst erlauben. Ohne Erlaubnis laufen Makros trotzdem, können aber eine Stunde oder im Energiesparmodus noch später kommen. Die App sagt das deutlich, und zwar schon beim Einschalten eines Makros mit Termin oder Uhrzeit.
 - Eine Seite „Zuverlässigkeit“ in den Einstellungen zeigt, was fehlt: Berechtigungen, genaue Alarme, Akku-Einschränkung. Jeder Punkt hat einen Knopf zur passenden Systemseite.
 - Der Verlauf hält Auslöser, Ergebnis und Grund fest, zum Beispiel „Nicht gelaufen: Musik lief schon“. 30 Tage, höchstens 500 Einträge, nur auf dem Handy, ohne Nachrichtentexte.
@@ -194,7 +199,7 @@ Lizenztext: wie `LICENSE` in clearlauncher, ohne Abschnitt 6 (frühere GPL-Versi
 
 ## Reihenfolge
 
-0. **Technikprobe** auf Timos Handy, Wegwerf-Code: WLAN-Wechsel ohne Dienst erkennen, Bluetooth bei geschlossener App, Spotify bei gesperrtem Handy starten, genaue Alarme, Ausnahmen des eigenen „Nicht stören“-Modus. Geht WLAN nicht ohne Dienst, läuft er nur für WLAN-Makros.
+0. **Technikprobe** auf Timos Handy, Wegwerf-Code: WLAN-Wechsel ohne Dienst erkennen, Bluetooth bei geschlossener App, Spotify bei gesperrtem Handy starten, genaue Alarme, Ausnahmen des eigenen „Nicht stören“-Modus. Erledigt am 21.12.2026 auf Android 17. Die Ergebnisse stehen in den Abschnitten oben. WLAN geht nicht ohne Dienst, deshalb läuft ein Dienst nur für WLAN-Makros.
 1. **Kern:** zuerst die fehlenden Entwürfe, dann Übersicht, Editor, Verlauf, Bausteine und vier Vorlagen wie oben. Danach nutzt Timo die App im Alltag.
 2. **Losfahren zum Termin:** Fahrzeit, Knopf „Navigation starten“, auch für kurzfristige Termine und lange Fahrten. Vorher zu klären: Die heute genutzten Dienste Nominatim und OSRM sind freie öffentliche Server und nicht für eine verbreitete App gedacht.
 3. **Mehr Logik:** Wenn/Sonst, Wiederholen, eigene Variablen, „eine von mehreren Bedingungen“. Dazu der Dauerbetrieb mit den ersten Auslösern, die ihn brauchen, zum Beispiel „App wurde geöffnet“.
@@ -211,7 +216,7 @@ Jede Stufe bekommt einen eigenen Umsetzungsplan und ist für sich benutzbar.
 - Mit erlaubten genauen Alarmen beginnt „Nicht stören“ höchstens eine Minute neben der geplanten Zeit.
 - Überlappende, verschobene, gelöschte und kurzfristig eingetragene Termine sowie ein Neustart mitten im Termin sind automatisch getestet.
 - Bei „Musik im Auto“ zählt als Erfolg, dass die Musik spielt. Die Meldung zum Antippen ist nur der Notnagel und gilt nicht als bestanden.
-- Das Uhr-Widget von clearlauncher zeigt keinen falschen Wecker, und es gibt keine Dauermeldung. Ausnahme ist WLAN, falls die Technikprobe das ergibt.
+- Das Uhr-Widget von clearlauncher zeigt keinen falschen Wecker, und es gibt keine Dauermeldung. Ausnahme ist WLAN: Solange ein WLAN-Makro eingeschaltet ist, läuft ein Dienst mit Dauermeldung.
 - „Musik im Auto“ lässt sich ohne Vorlage in unter zwei Minuten bauen.
 - Timo findet die App schön.
 

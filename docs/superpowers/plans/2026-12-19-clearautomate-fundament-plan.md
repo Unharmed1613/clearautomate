@@ -83,10 +83,10 @@ Eine einfache Seite mit Knöpfen und einem Protokoll, das in eine Datei schreibt
 | Kalenderänderung? | `JobScheduler` mit Inhalts-Auslöser auf `CalendarContract`, Termin verschieben | Verzögerung messen; über 5 Minuten: zusätzlich regelmäßig nachsehen |
 
 - [x] **Step 1:** Probe bauen und im Emulator starten, soweit es dort geht.
-- [ ] **Step 2:** Timo Bescheid geben: Wireless Debugging einschalten, ein Bluetooth-Gerät bereithalten, eine zweite Person oder ein zweites Telefon für den Testanruf.
-- [ ] **Step 3:** Proben durchführen, Ergebnis je Zeile mit Datum, Android-Version und Messwert notieren.
-- [ ] **Step 4:** Spec dort anpassen, wo das Ergebnis etwas entscheidet. Widerspricht ein Ergebnis der Spec, zuerst Timo fragen.
-- [ ] **Step 5:** Probe-App vom Handy entfernen (nur das Debug-Paket), erteilte Rechte verschwinden damit.
+- [x] **Step 2:** Timo Bescheid geben: Wireless Debugging einschalten, ein Bluetooth-Gerät bereithalten, eine zweite Person oder ein zweites Telefon für den Testanruf.
+- [x] **Step 3:** Proben durchführen, Ergebnis je Zeile mit Datum, Android-Version und Messwert notieren.
+- [x] **Step 4:** Spec dort anpassen, wo das Ergebnis etwas entscheidet. Widerspricht ein Ergebnis der Spec, zuerst Timo fragen.
+- [x] **Step 5:** Probe-App vom Handy entfernen (nur das Debug-Paket), erteilte Rechte verschwinden damit.
 
 ### Task 3: Modell, Speicherformat, Prüfung
 
